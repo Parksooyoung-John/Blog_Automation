@@ -3,12 +3,13 @@
 사용법:
     python -X utf8 keyword_research.py expand          # 자동완성으로 후보 수집 → _workspace/keywords_candidates.json
     python -X utf8 keyword_research.py volume          # 후보의 월 검색량 조회 → _workspace/keywords_volume.csv
+    python -X utf8 keyword_research.py vol 키워드 ...   # 그 키워드만 지금 월 검색량 조회(파일은 안 바꿈, 띄어쓰기는 따옴표로)
     python -X utf8 keyword_research.py serp 키워드 ...  # 블로그 검색 상위 10개 중 최근 글 수 + 우리 순위
     python -X utf8 keyword_research.py geo 질의 ...     # AI 브리핑 종류·인용 출처·우리 글 인용 여부
                                  geo --expand 시드    # 자동완성으로 넓혀 블로그 인용형 질의 찾기
                                  geo --detail 질의    # 인용된 글과 인용 구절까지
 
-volume 모드는 .env에 아래 3개가 있어야 한다(네이버 검색광고 > 도구 > API 사용관리에서 무료 발급):
+volume·vol 모드는 .env에 아래 3개가 있어야 한다(네이버 검색광고 > 도구 > API 사용관리에서 무료 발급):
     NAVER_AD_API_KEY / NAVER_AD_SECRET_KEY / NAVER_AD_CUSTOMER_ID
 """
 import sys, json, time, hmac, hashlib, base64, csv, re
@@ -111,33 +112,69 @@ def _signature(ts, method, path, secret):
     return base64.b64encode(hmac.new(secret.encode(), msg.encode(), hashlib.sha256).digest()).decode()
 
 
+def _ad_keys():
+    keys = [os.getenv(k) for k in ("NAVER_AD_API_KEY", "NAVER_AD_SECRET_KEY", "NAVER_AD_CUSTOMER_ID")]
+    if not all(keys):
+        sys.exit("NAVER_AD_API_KEY / NAVER_AD_SECRET_KEY / NAVER_AD_CUSTOMER_ID 가 .env에 필요합니다.")
+    return keys
+
+
+def _keywordstool(batch, keys):
+    """검색광고 keywordstool 한 번 호출. batch는 공백 없는 키워드 5개까지."""
+    key, secret, cid = keys
+    ts, path = str(round(time.time() * 1000)), "/keywordstool"
+    return requests.get("https://api.searchad.naver.com" + path, timeout=15,
+                        headers={"X-Timestamp": ts, "X-API-KEY": key, "X-Customer": str(cid),
+                                 "X-Signature": _signature(ts, "GET", path, secret)},
+                        params={"hintKeywords": ",".join(batch), "showDetail": "1"})
+
+
+def _count(v):
+    """검색수 칸 → 정수. '< 10'은 10으로 센다."""
+    return int(str(v).replace("<", "").replace(",", "").strip() or 0)
+
+
+def _vol_rows(kws, found):
+    """조회 결과에 없는 키워드는 0이 아니라 None — 못 찾은 것과 검색량이 없는 것은 다르다."""
+    return [(k, found.get(k.replace(" ", "").upper())) for k in kws]
+
+
+def vol_cmd(kws):
+    """고른 키워드만 조회한다. 2026-11-27에 전체 갱신(volume)만 보고 사용자에게 직접 조회해 달라고 했다."""
+    if not kws:
+        sys.exit("사용법: keyword_research.py vol 키워드 ...")
+    keys, found = _ad_keys(), {}
+    for i in range(0, len(kws), 5):
+        r = _keywordstool([k.replace(" ", "") for k in kws[i:i + 5]], keys)
+        if r.status_code != 200:
+            sys.exit(f"검색량 조회 실패 {r.status_code}: {r.text[:120]}")
+        for row in r.json()["keywordList"]:
+            found[row["relKeyword"].upper()] = _count(row["monthlyPcQcCnt"]) + _count(row["monthlyMobileQcCnt"])
+        time.sleep(0.35)
+    print("월 검색량(PC+모바일, 지금 조회)")
+    for k, v in _vol_rows(kws, found):
+        print(f"   {k:<24} {'결과 없음' if v is None else format(v, ',')}")
+
+
 def volume(chunk_limit=5):
     """네이버 검색광고 keywordstool로 월간 검색수(PC/모바일)를 받아온다."""
-    key, secret, cid = (os.getenv("NAVER_AD_API_KEY"), os.getenv("NAVER_AD_SECRET_KEY"),
-                        os.getenv("NAVER_AD_CUSTOMER_ID"))
-    if not all([key, secret, cid]):
-        sys.exit("NAVER_AD_API_KEY / NAVER_AD_SECRET_KEY / NAVER_AD_CUSTOMER_ID 가 .env에 필요합니다.")
+    keys = _ad_keys()
 
     cands = json.loads((WS / "keywords_candidates.json").read_text(encoding="utf-8"))
     kws = [c["kw"] for c in cands]
-    path, out = "/keywordstool", []
+    out = []
 
     for i in range(0, len(kws), chunk_limit):
         batch = [k.replace(" ", "") for k in kws[i:i + chunk_limit]]
-        ts = str(round(time.time() * 1000))
-        headers = {"X-Timestamp": ts, "X-API-KEY": key, "X-Customer": str(cid),
-                   "X-Signature": _signature(ts, "GET", path, secret)}
         try:
-            r = requests.get("https://api.searchad.naver.com" + path, headers=headers,
-                             params={"hintKeywords": ",".join(batch), "showDetail": "1"}, timeout=15)
+            r = _keywordstool(batch, keys)
             if r.status_code != 200:
                 print("  실패", r.status_code, r.text[:120]); time.sleep(1); continue
             for row in r.json().get("keywordList", []):
                 pc = row.get("monthlyPcQcCnt", 0)
                 mo = row.get("monthlyMobileQcCnt", 0)
-                to_i = lambda v: int(str(v).replace("<", "").replace(",", "").strip() or 0)
-                out.append({"keyword": row.get("relKeyword"), "pc": to_i(pc), "mobile": to_i(mo),
-                            "total": to_i(pc) + to_i(mo), "comp": row.get("compIdx", "")})
+                out.append({"keyword": row.get("relKeyword"), "pc": _count(pc), "mobile": _count(mo),
+                            "total": _count(pc) + _count(mo), "comp": row.get("compIdx", "")})
         except Exception as e:
             print("  오류", repr(e)[:80])
         time.sleep(0.35)  # ponytail: 고정 대기. 429가 잦아지면 지수 백오프로 교체
@@ -398,6 +435,8 @@ def geo_cmd(args: list):
 
 
 def _demo():
+    assert (_count("< 10"), _count("1,234"), _count(50)) == (10, 1234, 50)
+    assert _vol_rows(["irp 해지", "없는말"], {"IRP해지": 820}) == [("irp 해지", 820), ("없는말", None)]
     import tempfile
     assert _signature("1", "GET", "/x", "s"), "서명 생성 실패"
     assert len(SEEDS) == len(set(SEEDS)), "시드 중복"
@@ -438,7 +477,9 @@ def _demo():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "expand"
-    if cmd == "gap":
+    if cmd == "vol":
+        vol_cmd(sys.argv[2:])
+    elif cmd == "gap":
         gap(as_json="--json" in sys.argv[2:])
     elif cmd == "serp":
         serp_cmd(sys.argv[2:])

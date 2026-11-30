@@ -1,0 +1,30 @@
+thumbnail_id: "TH-20261127-49"
+status: "OK"
+seo_title: "IRP 계좌 개설 12월에 해도 될까｜올해 넣은 돈만 올해 공제됩니다"
+template_type: "headline"
+main_copy: "IRP 개설 / 12월에 열면 / 올해 공제?"
+copy_candidates: ["IRP 개설 / 12월에 열면 / 올해 공제?", "퇴직금 IRP / 공제될까?", "IRP / 누가 열 수 있나"]
+selection_reason: "연말에 처음 계좌를 여는 독자의 질문을 그대로 묻고, 도입부와 3절이 그해 납입분으로 답한다"
+verified_source_url: "https://call.nts.go.kr/call/qna/selectQnaInfo.do?ctgId=CTG11905&mi=1318"
+verified_at: "2026-11-27 23:30"
+category: "pension"
+mascot_pose_reason: "돼지 없음 — Canva 질문형(위계·구도 고정, 배경·색은 주제별)"
+renderer: "canva"
+template_id: "canva_r3"
+canva_design_id: "DAHcGC5qcWs"
+canva_edit_url: "https://www.canva.com/d/pyT6SxUDG6ZpsQ2"
+canva_base: "48편 대표사진(DAHb7X27-AY) 복제 후 배경·문구·글자 색 교체"
+background: "assets/photos/ir_01_ai_bg.png (AI 생성 1장, _licenses.csv). 최근(아이보리·하늘색·네이비)과 구분해 밝은 회색 린넨"
+font: "제목·질문·브랜드 줄 모두 블랙슈트(글꼴 ID YAEv6M5dkDA) — 복제로 물려받음"
+text_spec: "주제 130 #1f2937 · 질문 160 행간 1.12 #0f5c5c · 브랜드 26 #4b5563 (연결 도구 값, 단위 미확인)"
+contrast: "제목 11.8 · 질문 6.2 · 브랜드 6.0 (배경 밝은 10% 기준)"
+cost_time: "배경 1장 14초·$0.0132, 17:48:32 → PNG 17:49:46, 수정 0회"
+output_sha256: "9d5e33478a575aabf7b79d5036ed393bd4fa786ca8e37cf0c80f775810b2a27b"
+output_original: "49_썸네일.png"
+actual_template: "canva_r3"
+highlight_phrase: "올해 공제?"
+blocks: []
+warnings: ["Canva 대표사진은 thumb_gate 자동 QC를 거치지 않았다 — 160px 확인과 사용자 시각 승인으로 대신한다"]
+manual_review_required: true
+previews: ["_workspace/naver/thumb_lab/bg49/49_small.png"]
+fact_note: "자동 검사 통과는 사실 정확성 보장이 아니다. 의미 일치는 근거 문장과 사람이 본다"

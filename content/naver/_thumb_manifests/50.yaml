@@ -1,0 +1,30 @@
+thumbnail_id: "TH-20261130-50"
+status: "OK"
+seo_title: "퇴직금 지급기준｜364일과 365일, 하루가 가르는 법정 퇴직금"
+template_type: "headline"
+main_copy: "퇴직금 / 하루 모자라면 / 못 받을까?"
+copy_candidates: ["퇴직금 / 하루 모자라면 / 못 받을까?", "알바도 / 퇴직금 / 받을까?", "월급만 / 나누면 / 적게?"]
+selection_reason: "1년을 앞두고 퇴사 날짜를 고민하는 독자의 질문을 그대로 묻고, 2절이 364일과 365일로 답한다"
+verified_source_url: "https://www.law.go.kr/법령/근로자퇴직급여보장법"
+verified_at: "2026-11-30"
+category: "warning"
+mascot_pose_reason: "돼지 없음 — Canva 질문형(위계·구도 고정, 배경·색은 주제별)"
+renderer: "canva"
+template_id: "canva_r3"
+canva_design_id: "DAHcZVc65yA"
+canva_edit_url: "https://www.canva.com/d/V0HmSWk7rkyza_C"
+canva_base: "49편 대표사진(DAHcGC5qcWs) 복제 후 배경·문구·글자 색 교체"
+background: "assets/photos/rq_01_ai_bg.png (AI 생성 1장, _licenses.csv). 최근(회색·아이보리·하늘색)과 구분해 연노랑"
+font: "제목·질문·브랜드 줄 모두 블랙슈트(글꼴 ID YAEv6M5dkDA) — 복제로 물려받음"
+text_spec: "주제 130 #1f2937 · 질문 152 행간 1.12 #5b2a6e · 브랜드 26 #4b5563 (연결 도구 값, 단위 미확인)"
+contrast: "제목 13.1 · 질문 6.0 · 브랜드 6.6 (배경 어두운 10% 기준 — 어두운 글자에 가장 불리한 쪽)"
+cost_time: "배경 1장 16초·$0.0132, 22:40:37 시작 → PNG 22:42:31 저장, 문구 수정 1회(블랙슈트의 숫자 0이 네모처럼 보여 '0원일까'를 '못 받을까'로 교체)"
+output_sha256: "6aa8a1b0dfc2656dc6a75fa6ee8e6bf08f415d1a09c43fb1d980ab338cb0aa14"
+output_original: "50_썸네일.png"
+actual_template: "canva_r3"
+highlight_phrase: "못 받을까?"
+blocks: []
+warnings: ["Canva 대표사진은 thumb_gate 자동 QC를 거치지 않았다 — 160px 확인과 사용자 시각 승인으로 대신한다"]
+manual_review_required: true
+previews: ["_workspace/naver/thumb_lab/bg50/50_small.png"]
+fact_note: "자동 검사 통과는 사실 정확성 보장이 아니다. 의미 일치는 근거 문장과 사람이 본다"

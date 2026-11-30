@@ -13,6 +13,7 @@ description: "네이버 블로그 다음 글감을 검색 수요 기반으로 �
 | 입력 | 위치 | 비고 |
 |---|---|---|
 | 검색량 | `_workspace/keywords_volume.csv` | 30일 넘으면 `keyword_research.py volume` 재실행부터 |
+| 고른 키워드의 지금 검색량 | `python -X utf8 keyword_research.py vol 키워드 ...` | 후보 확인은 이걸로 한다. **사용자에게 검색광고 화면을 대신 확인해 달라고 하지 않는다**(2026-11-27). 표현 몇 개가 작다고 묶음 전체를 탈락시키지 않는다 — `irp중도인출` 540만 보고 뺐는데 `퇴직연금중도인출`은 6,540이었다 |
 | 안 쓴 주제 | `python -X utf8 keyword_research.py gap` | 티스토리 + `content/naver/` 제목 대조 |
 | 추세 | `python -X utf8 trend_scan.py` → `_workspace/reports/trend_*.md` | 선택. 키가 없으면 건너뛴다 (개발자센터 신규 발급 2026-07-31 종료, `trend_scan.py` 주석 참조) |
 | 블로그 검색 경쟁 | `python -X utf8 keyword_research.py serp 키워드 ...` | 상위 10개 중 최근 3주 글 수 + 우리 순위. 검색량 표의 '경쟁'은 **광고** 경쟁이라 이것과 다르다 |

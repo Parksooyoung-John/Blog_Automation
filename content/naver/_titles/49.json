@@ -1,0 +1,182 @@
+{
+  "primary_query": "IRP 계좌 개설",
+  "secondary_queries": [
+    "IRP 계좌 개설 조건",
+    "퇴직 IRP 계좌 개설"
+  ],
+  "primary_intent": "how_to",
+  "reader_problem": "연말정산 세액공제를 받으려고 12월에 IRP 계좌를 처음 만들려는데, 내가 열 수 있는지, 지금 열어도 올해 공제가 되는지, 퇴직금이 들어온 IRP와 무엇이 다른지 알고 싶다",
+  "verified_facts": [
+    "근퇴법 제24조 제2항: 퇴직급여 일시금 수령자, 퇴직연금 가입자의 추가 설정, 자영업자 등 대통령령으로 정하는 사람",
+    "시행령 제17조: 자영업자, 퇴직급여제도 미설정 근로자(계속근로 1년 미만·4주 평균 주 15시간 미만), 퇴직금제도 적용 근로자, 공무원, 군인",
+    "근퇴법 제9조 제2항: 퇴직금은 근로자가 지정한 IRP 계정 등으로 이전해 지급, 55세 이후 퇴직 등은 예외",
+    "소득세법 제59조의3: 연금저축 600만원, 합산 900만원, 공제율 12%·15%(총급여 5,500만원 이하), 과세이연 퇴직소득과 계약 이전 금액은 제외",
+    "국세청 Q&A: 공제받은 납입액을 해지 시 기타소득 16.5% 원천징수"
+  ],
+  "unique_value": [
+    "퇴직금이 옮겨 온 돈과 본인이 넣은 돈을 나눠 공제 대상을 계산",
+    "법 조문과 시행령으로 개설 대상을 정리"
+  ],
+  "serp_repeated_terms": [
+    "개설",
+    "은행",
+    "추천",
+    "조건",
+    "서류",
+    "세액공제"
+  ],
+  "serp_gaps": [
+    "퇴직금 이전액은 공제 제외",
+    "개설 대상 조문",
+    "12월 개설과 그해 공제"
+  ],
+  "serp_titles": [
+    "\"연금저축만 넣으면 손해?\" 2026 개인형 IRP 세액공제 한도 및 계좌 개설 치트키",
+    "IRP 계좌 개설 방법 2026, 세액공제 148만 원 받는 은행·증권사 고르는 법",
+    "퇴직연금 IRP 계좌 개설 완벽 가이드",
+    "IRP계좌개설 방법과 세액공제 혜택 총정리: 2026년 연말정산 필수 준비",
+    "2026년 퇴직연금IRP 완벽 활용 가이드 – 세금 절감·수익 극대화 방법"
+  ],
+  "publication_date": "2026-11-28",
+  "candidates": [
+    {
+      "title": "IRP 계좌 개설 12월에 해도 될까｜올해 넣은 돈만 올해 공제됩니다",
+      "intent": 23,
+      "clarity": 13,
+      "specificity": 12,
+      "differentiation": 9,
+      "why": "연말 개설자의 실제 질문(지금 열어도 되나)과 답(그해 납입분)을 바로 준다"
+    },
+    {
+      "title": "IRP 계좌 개설 전에｜퇴직금이 들어온 돈은 세액공제에서 빠집니다",
+      "intent": 22,
+      "clarity": 13,
+      "specificity": 12,
+      "differentiation": 10,
+      "why": "상위 글이 거의 다루지 않는 제외 금액을 앞세운다"
+    },
+    {
+      "title": "IRP 계좌 개설 조건｜직장인·자영업자·공무원 누가 열 수 있나",
+      "intent": 22,
+      "clarity": 13,
+      "specificity": 11,
+      "differentiation": 8,
+      "why": "조건 질의에 바로 답하나 차별점이 약하다"
+    },
+    {
+      "title": "IRP 계좌 개설하면 바로 공제될까｜퇴직금 IRP와 공제용 납입 구분",
+      "intent": 21,
+      "clarity": 12,
+      "specificity": 11,
+      "differentiation": 9,
+      "why": "오해를 짚지만 조금 길다"
+    },
+    {
+      "title": "IRP 계좌 개설 연말에 할 때｜900만원 한도와 퇴직금 제외부터",
+      "intent": 21,
+      "clarity": 12,
+      "specificity": 12,
+      "differentiation": 8,
+      "why": "숫자가 있으나 30편 한도 글과 비슷하게 읽힌다"
+    },
+    {
+      "title": "퇴직하면서 IRP 계좌 개설할 때｜지정 안 하면 내 명의 IRP로 갑니다",
+      "intent": 19,
+      "clarity": 12,
+      "specificity": 12,
+      "differentiation": 9,
+      "why": "퇴직 독자용, 연말 공제 독자와 어긋난다"
+    },
+    {
+      "title": "IRP 계좌 개설 방법 총정리｜은행 추천",
+      "intent": 14,
+      "clarity": 10,
+      "specificity": 4,
+      "differentiation": 2,
+      "why": "비교용 — 금지 꼬리와 상품 추천"
+    },
+    {
+      "title": "IRP 계좌 개설 조건과 서류｜자영업자도 가능할까",
+      "intent": 20,
+      "clarity": 12,
+      "specificity": 10,
+      "differentiation": 7,
+      "why": "서류는 금융회사마다 달라 본문이 답하기 어렵다"
+    }
+  ],
+  "serp_note": "네이버 블로그 검색은 403으로 막혀 웹 검색(2026-11-27) 상위 제목으로 대신했다",
+  "results": [
+    {
+      "title": "IRP 계좌 개설 12월에 해도 될까｜올해 넣은 돈만 올해 공제됩니다",
+      "score": 92,
+      "status": "FINAL",
+      "reasons": []
+    },
+    {
+      "title": "IRP 계좌 개설 전에｜퇴직금이 들어온 돈은 세액공제에서 빠집니다",
+      "score": 92,
+      "status": "FINAL",
+      "reasons": []
+    },
+    {
+      "title": "IRP 계좌 개설 조건｜직장인·자영업자·공무원 누가 열 수 있나",
+      "score": 89,
+      "status": "FINAL",
+      "reasons": []
+    },
+    {
+      "title": "IRP 계좌 개설하면 바로 공제될까｜퇴직금 IRP와 공제용 납입 구분",
+      "score": 88,
+      "status": "FINAL",
+      "reasons": []
+    },
+    {
+      "title": "IRP 계좌 개설 연말에 할 때｜900만원 한도와 퇴직금 제외부터",
+      "score": 88,
+      "status": "FINAL",
+      "reasons": []
+    },
+    {
+      "title": "퇴직하면서 IRP 계좌 개설할 때｜지정 안 하면 내 명의 IRP로 갑니다",
+      "score": 87,
+      "status": "FINAL",
+      "reasons": []
+    },
+    {
+      "title": "IRP 계좌 개설 조건과 서류｜자영업자도 가능할까",
+      "score": 84,
+      "status": "REWORK",
+      "reasons": []
+    },
+    {
+      "title": "IRP 계좌 개설 방법 총정리｜은행 추천",
+      "score": 55,
+      "status": "DISCARD",
+      "reasons": [
+        "차별점 없는 총정리류"
+      ]
+    }
+  ],
+  "selected_title": "IRP 계좌 개설 12월에 해도 될까｜올해 넣은 돈만 올해 공제됩니다",
+  "score": 92,
+  "alternatives": [
+    {
+      "title": "IRP 계좌 개설 전에｜퇴직금이 들어온 돈은 세액공제에서 빠집니다",
+      "score": 92
+    },
+    {
+      "title": "IRP 계좌 개설 조건｜직장인·자영업자·공무원 누가 열 수 있나",
+      "score": 89
+    }
+  ],
+  "rejected": [
+    {
+      "title": "IRP 계좌 개설 방법 총정리｜은행 추천",
+      "reason": "DISCARD",
+      "detail": [
+        "차별점 없는 총정리류"
+      ]
+    }
+  ],
+  "verified_at": "2026-11-27T17:47"
+}

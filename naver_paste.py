@@ -66,7 +66,8 @@ HOOK_RE = re.compile(r'"[^"\n]{2,40}\?"')
 HOOK = ('<p style="text-align:center"><span style="font-size:24px;font-family:\'나눔명조\',NanumMyeongjo;color:#222222">'
         '<b>{}</b></span></p>')
 # 번호 소제목(## 1. …)과 Q&A 제목(## 🐷 …): 일반 글자 24·나눔명조·볼드·글 색. 인용구를 입히지 않고 이대로 들어간다.
-BIG_HEAD_RE = re.compile(r"(\d+\. |🐷 )")
+BIG_HEAD_RE = re.compile(r"(\d+\. |🐷 |📌 )")
+ETC_HEAD = "📌 "       # 그 밖의 번호 없는 제목. 🐷는 새싹돼지 Q&A 제목에만 쓴다(2026-11-30 사용자 규칙)
 BIG_HEAD = ('<p><span style="font-size:24px;font-family:\'나눔명조\',NanumMyeongjo;color:{color}">'
             '<b>{text}</b></span></p>')
 # 번호 소제목(섹션 1~5) 앞에만 가로 구분선(본문 폭 전체). Q&A 앞에는 넣지 않는다(2026-10-19 사용자 확정). 15~18편은 에디터에서 손으로 넣었다 — 2026-10-17 사용자 요청으로 붙여넣기에 싣는다.
@@ -93,7 +94,7 @@ def _p(inner: str, color="") -> str:
 TAG_RE = re.compile(r"^#\S+(?: +#\S+)+$", re.M)
 
 CHECKLIST = """■ PC에서 끝낸 뒤 임시저장 (서식은 PC 에디터에서만 붙는다 — 폰 붙여넣기는 글자만 들어간다, 2026-10-19)
-· [소제목] 줄은 '인용구'(선) 스타일 적용 후 표시는 지우기 (앞뒤 빈 줄은 넣지 말 것)
+· (14편까지) [소제목] 줄은 '인용구'(선) 스타일 적용 후 표시는 지우기 (앞뒤 빈 줄은 넣지 말 것)
 · (15편~) 번호 소제목(섹션 1~5) 앞 가로 구분선이 들어갔는지 확인(18편~ 붙여넣기로 들어간다). 없으면 손으로. Q&A 앞에는 넣지 않는다. 살림 띠·근거 박스도 붙여넣기로 들어간다(16편~)
 · (15편~) 표·박스가 본문보다 좁게 들어가면 본문 폭에 꽉 차게 늘린다 (15편은 전부 73%였다)
 · [이미지] 자리에 PNG 넣기. 첫 이미지가 썸네일이 된다
@@ -195,7 +196,7 @@ def _chosen(m, pick: str) -> str:
     return hit[0]
 
 
-def parts(md: str, paragraph: bool = False) -> tuple:
+def parts(md: str, paragraph: bool = False, template: bool = False) -> tuple:
     """→ (제목, 본문 마크다운, 태그 줄). 본문은 소제목·목록 표기를 바꾸고 문장마다 줄을 나눈 상태다.
     paragraph: 문장은 같은 덩어리 안에서 줄만 바꾸고, 덩어리(=원고 문단) 사이에만 빈 줄을 둔다(45편~)."""
     body = md.split("## 작성 메모")[0]
@@ -207,9 +208,16 @@ def parts(md: str, paragraph: bool = False) -> tuple:
     body = TAG_RE.sub("", body)
     body = re.sub(r"^-{3,}$", "", body, flags=re.M)
     body = SOURCE_RE.sub(lambda m: "> [출처] 근거 자료\n" + "".join(f"> {ln}\n" for ln in m.group(1).strip().split("\n")), body)
-    body = re.sub(r"^#{2,} (.+)$", lambda m: ("[큰제목] " if BIG_HEAD_RE.match(m.group(1)) else
-                                              "[띠제목] " if m.group(1).strip() in BAND_HEADS else "[소제목] ") + m.group(1),
-                  body, flags=re.M)
+    def _head(m):
+        text = m.group(1).strip()
+        if BIG_HEAD_RE.match(text):
+            return "[큰제목] " + text
+        if text in BAND_HEADS:
+            return "[띠제목] " + text
+        # 50편: 체크 제목을 "퇴사 날짜 정하기 전 체크"로 바꿨더니 이름이 BAND_HEADS에 없어 서식 없는 [소제목]으로 나갔다.
+        # 사용자가 이모티콘을 붙이고 Q&A 제목과 같은 서식으로 고쳐 발행했다(2026-11-30). 이름을 더 등록하지 않고 나머지를 전부 그 모양으로 낸다.
+        return ("[큰제목] " + ETC_HEAD if template else "[소제목] ") + text
+    body = re.sub(r"^#{2,} (.+)$", _head, body, flags=re.M)
     body = re.sub(r"^- ✔", "✔", body, flags=re.M)        # 살림 체크 줄은 ✔만(15편 발행 모양) — "· ✔"로 겹치지 않게
     body = re.sub(r"^(> ?)?- ", r"\1· ", body, flags=re.M)
     body = body.replace("`", "")
@@ -249,9 +257,9 @@ def _rich(text: str, color: str = "") -> str:
     return re.sub(r"\*\*(.+?)\*\*", sub, html.escape(text))
 
 
-def convert(md: str, paragraph: bool = False) -> str:
+def convert(md: str, paragraph: bool = False, template: bool = False) -> str:
     """일반 텍스트(볼드 없음) — 서식을 받지 못하는 곳에 붙일 때 쓰이는 쪽. 표는 `a — b` 줄로 낸다."""
-    _, body, _ = parts(md, paragraph)
+    _, body, _ = parts(md, paragraph, template)
     blocks = ["\n".join(" — ".join(r) for r in table_rows(b)) if is_table(b)
               else "\n".join(box_lines(b)) if is_box(b) else b for b in body.split("\n\n")]
     return "\n\n".join(blocks).replace("**", "")
@@ -265,7 +273,7 @@ def _line(line: str, color: str) -> str:
 def to_html(md: str, tone: int = 0, template: bool = False, px: int = TEMPLATE_PX, paragraph: bool = False) -> str:
     """template: 15편부터의 서식 — 본문·표·박스 px, 표 가운데 정렬, 살림 소제목 띠·근거 자료 박스.
     paragraph: 45편부터 문단 단위 — 문장 사이 빈 줄 없음, 번호 소제목 바로 뒤 빈 줄 없음."""
-    title, body, tags = parts(md, paragraph)
+    title, body, tags = parts(md, paragraph, template)
     MAIN, HEAD, FIRST, BOX, Q_CELL = _tone(tone)
     tint = PALETTE[tone % len(PALETTE)][2]
     if template:
@@ -314,7 +322,7 @@ def to_html(md: str, tone: int = 0, template: bool = False, px: int = TEMPLATE_P
         out = out.replace(f"font-size:{BODY_PX}px", f"font-size:{px}px")
     return PAGE.format(title=html.escape(title), body=out, tags=html.escape(tags),
                        checklist=html.escape(CHECKLIST),
-                       plain=json.dumps(convert(md, paragraph), ensure_ascii=False).replace("</", "<\\/"))
+                       plain=json.dumps(convert(md, paragraph, template), ensure_ascii=False).replace("</", "<\\/"))
 
 
 def selftest():
@@ -417,7 +425,7 @@ def selftest():
     assert "font-size:24px" in HOOK and "나눔명조" in HOOK
     assert all("나눔명조" in h for h in (BIG_HEAD, BAND_HEAD)), "소제목 폰트는 나눔명조(2026-10-17 사용자 규칙)"
 
-    # 15편 발행 모양: 번호 소제목·🐷 Q&A는 24·명조·글 색 글자로, 나머지 소제목은 인용구용 [소제목] 표시로
+    # 15편 발행 모양: 번호 소제목·🐷 Q&A는 24·명조·글 색 글자로, 나머지 소제목은 📌를 붙여 같은 모양으로(50편~)
     gmd = tmd.replace("## 첫 소제목", "## 1. 첫 결론입니다\n\n## 오늘의 살림 정리\n\n## 🐷 새싹돼지 Q&A")
     gpage, gtext = to_html(gmd, 1, template=True), convert(gmd)
     main1 = PALETTE[1][1]
@@ -438,6 +446,15 @@ def selftest():
     assert "[소제목] 근거 자료" not in sbody                                                       # 제목과 목록이 한 박스
     cmd = gmd.replace("## 오늘의 살림 정리", "## 오늘 바로 할 살림 체크\n\n- ✔ 조회하기\n- ✔ 신청하기")
     assert "✔ 조회하기\n✔ 신청하기" in convert(cmd) and "· ✔" not in convert(cmd)
+    # 50편: 등록되지 않은 체크 제목이 서식·이모티콘 없이 [소제목]으로 나갔다(2026-11-30). 복사용 글자 쪽도 같이 본다
+    hmd2 = gmd.replace("## 오늘의 살림 정리", "## 퇴사 날짜 정하기 전 체크\n\n- ✔ 입사일 확인")
+    for pg in (False, True):
+        hpage2 = to_html(hmd2, 1, template=True, paragraph=pg)
+        assert BIG_HEAD.format(color=main1, text="📌 퇴사 날짜 정하기 전 체크") in hpage2, "등록되지 않은 소제목에 서식이 없다"
+        assert "[소제목] " not in hpage2.replace(html.escape(CHECKLIST), ""), "템플릿 글에 [소제목] 표시가 남았다"
+        assert "🐷 퇴사" not in hpage2 and "🐷 새싹돼지 Q&amp;A" in hpage2, "🐷는 Q&A 제목에만 쓴다"
+        assert "📌 📌" not in to_html(hmd2.replace("## 퇴사", "## 📌 퇴사"), 1, template=True, paragraph=pg)
+    assert "[소제목] 퇴사 날짜 정하기 전 체크" in convert(hmd2)                                     # 14편까지는 그대로
     data_tbl = next(t for t in gbody.split("<table")[1:] if "가입기간" in t)
     assert '<p style="text-align:center">' in data_tbl                                            # 표 칸은 가운데
     assert "font-size:15px" in to_html(gmd, 1) and 'text-align:center">' not in to_html(gmd, 1).split("<table")[1]  # 14편까지는 그대로
